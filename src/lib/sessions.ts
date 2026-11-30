@@ -13,6 +13,14 @@ const LAGOS_UTC_OFFSET_HOURS = 1;
 const SESSION_HOUR_LOCAL = 19;
 const FRIDAY = 5;
 
+/**
+ * Months whose session moves off the first Friday, as "YYYY-MM" → day of the
+ * month. Same 19:00 Lagos start. December 2026 is the in-person event in Lagos.
+ */
+const RESCHEDULED: Record<string, number> = {
+  "2026-12": 18,
+};
+
 /** The first Friday of a given month, at 19:00 Lagos, as a UTC instant. */
 function firstFriday(year: number, monthIndex: number): Date {
   const d = new Date(
@@ -24,6 +32,15 @@ function firstFriday(year: number, monthIndex: number): Date {
   return d;
 }
 
+/** A month's session: its rescheduled date if it has one, else the first Friday. */
+function sessionIn(year: number, monthIndex: number): Date {
+  const day = RESCHEDULED[`${year}-${String(monthIndex + 1).padStart(2, "0")}`];
+  if (!day) return firstFriday(year, monthIndex);
+  return new Date(
+    Date.UTC(year, monthIndex, day, SESSION_HOUR_LOCAL - LAGOS_UTC_OFFSET_HOURS, 0, 0),
+  );
+}
+
 /** The next `count` sessions that have not yet started. */
 export function upcomingSessions(count = 4, now: Date = new Date()): Date[] {
   const sessions: Date[] = [];
@@ -32,7 +49,7 @@ export function upcomingSessions(count = 4, now: Date = new Date()): Date[] {
 
   // Look ahead a bounded number of months so a bad clock cannot spin forever.
   for (let i = 0; i < count + 2 && sessions.length < count; i += 1) {
-    const candidate = firstFriday(year, month);
+    const candidate = sessionIn(year, month);
     if (candidate.getTime() > now.getTime()) sessions.push(candidate);
     month += 1;
     if (month > 11) {
