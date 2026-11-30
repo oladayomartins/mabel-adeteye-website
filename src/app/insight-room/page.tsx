@@ -26,7 +26,7 @@ import {
 export const metadata = pageMetadata({
   title: "MAA Insight Room",
   description:
-    "Mabel Adeteye's free monthly session on business strategy, brand and executive communications, leadership and reputation. First Friday of every month, 7:00 p.m. WAT. Register and submit your question.",
+    "Mabel Adeteye's free monthly session on business strategy, brand and executive communications, leadership and reputation. First Friday of every month, 7:00 p.m. WAT. Register to attend.",
   path: "/insight-room",
 });
 
@@ -260,7 +260,7 @@ export default function InsightRoomPage() {
             <div id="register" className="md:sticky-media scroll-mt-24">
               <h2 className="h3">Register for {formatSessionShort(next)}</h2>
               <p className="mt-2 text-[0.9375rem] text-[color:var(--color-muted)]">
-                Free. Your question shapes the session.
+                Free. Tell us what you expect and the session is shaped around it.
               </p>
               <div className="mt-5">
                 <InsightRoomForm sessionLabel={nextLabel} />

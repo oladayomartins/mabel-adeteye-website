@@ -8,17 +8,11 @@ import { person } from "@/lib/site";
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 const ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim() ?? "";
 
-const QUESTION_WORD_LIMIT = 30;
+/** The in-person MAA Insight Room event registrants are asked about. */
+const PHYSICAL_EVENT = { date: "18 December", city: "Lagos" } as const;
 
-/** "Prefer not to say" added to the brief's Male/Female — a public professional
- *  form should not force the answer. Remove it if that is deliberate. */
-const GENDERS = ["Male", "Female", "Prefer not to say"] as const;
+const GENDERS = ["Male", "Female"] as const;
 
-/**
- * "41 and above" is not in the brief, which stopped at 31–40. Without it anyone
- * over 40 cannot complete the form — and the session is aimed at business
- * leaders, who skew older. Remove this entry if the cut-off is deliberate.
- */
 const AGE_BRACKETS = ["18–25", "26–30", "31–40", "41 and above"] as const;
 
 const EMPLOYMENT = [
@@ -38,8 +32,8 @@ type Values = {
   location: string;
   employment: string;
   experience: string;
-  question: string;
-  rationale: string;
+  attending: string;
+  expectation: string;
 };
 
 const EMPTY: Values = {
@@ -50,11 +44,11 @@ const EMPTY: Values = {
   location: "",
   employment: "",
   experience: "",
-  question: "",
-  rationale: "",
+  attending: "",
+  expectation: "",
 };
 
-const STEPS = ["About you", "Your work", "Your question"] as const;
+const STEPS = ["About you", "Your work", "The event"] as const;
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -67,6 +61,7 @@ function Choice({
   onChange,
   columns = 2,
   invalid,
+  description,
 }: {
   legend: string;
   name: string;
@@ -75,10 +70,17 @@ function Choice({
   onChange: (v: string) => void;
   columns?: number;
   invalid?: boolean;
+  /** The full question, when the legend is a short label for it. */
+  description?: string;
 }) {
   return (
-    <fieldset id={`ir-${name}`}>
+    <fieldset id={`ir-${name}`} aria-describedby={description ? `ir-${name}-desc` : undefined}>
       <legend className="eyebrow">{legend}</legend>
+      {description ? (
+        <p id={`ir-${name}-desc`} className="mt-2 text-[0.9375rem] leading-relaxed">
+          {description}
+        </p>
+      ) : null}
       <div
         className={`mt-3 grid gap-2 ${columns === 2 ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-2"}`}
       >
@@ -137,12 +139,6 @@ export default function InsightRoomForm({ sessionLabel }: { sessionLabel: string
   const set = (key: keyof Values) => (v: string) =>
     setValues((prev) => ({ ...prev, [key]: v }));
 
-  const questionWords = useMemo(
-    () => values.question.trim().split(/\s+/).filter(Boolean).length,
-    [values.question],
-  );
-  const overLimit = questionWords > QUESTION_WORD_LIMIT;
-
   const missing = useMemo(() => {
     if (step === 0)
       return [
@@ -157,17 +153,15 @@ export default function InsightRoomForm({ sessionLabel }: { sessionLabel: string
         Boolean,
       ) as string[];
     return [
-      !values.question && "question",
-      overLimit && "question-length",
-      !values.rationale && "rationale",
+      !values.attending && "attending",
+      !values.expectation.trim() && "expectation",
     ].filter(Boolean) as string[];
-  }, [step, values, overLimit]);
+  }, [step, values]);
 
   /** Takes the visitor to the first field that still needs an answer. */
   const showFirstMissing = () => {
     setShowErrors(true);
-    const id = `ir-${missing[0].replace("-length", "")}`;
-    const el = document.getElementById(id);
+    const el = document.getElementById(`ir-${missing[0]}`);
     reveal(el, el?.matches("fieldset") ? el.querySelector("input") : el);
   };
 
@@ -201,10 +195,9 @@ export default function InsightRoomForm({ sessionLabel }: { sessionLabel: string
       `Location: ${values.location}`,
       `Employment: ${values.employment}`,
       `Experience: ${values.experience}`,
+      `Attending in ${PHYSICAL_EVENT.city} on ${PHYSICAL_EVENT.date}: ${values.attending}`,
       "",
-      `Question: ${values.question}`,
-      "",
-      `Rationale: ${values.rationale}`,
+      `Expectation: ${values.expectation}`,
     ].join("\n");
 
     if (!ACCESS_KEY) {
@@ -234,8 +227,8 @@ export default function InsightRoomForm({ sessionLabel }: { sessionLabel: string
           Location: values.location,
           Employment: values.employment,
           "Years of experience": values.experience,
-          Question: values.question,
-          Rationale: values.rationale,
+          [`Attending in ${PHYSICAL_EVENT.city} (${PHYSICAL_EVENT.date})`]: values.attending,
+          "Expectation from the event": values.expectation,
         }),
       });
       const result = (await res.json().catch(() => null)) as { success?: boolean } | null;
@@ -255,7 +248,7 @@ export default function InsightRoomForm({ sessionLabel }: { sessionLabel: string
         <p className="eyebrow">You&rsquo;re registered</p>
         <h3 className="h2 mt-3">See you on {sessionLabel}</h3>
         <p className="mt-4 text-[0.9375rem] leading-relaxed text-[color:var(--color-muted)]">
-          Your question goes into the running order — the room is built around what
+          Thank you for telling us what you expect — the room is built around what
           participants actually bring.
         </p>
         <Link href="/livestream" className="btn btn-primary mt-6">
@@ -392,52 +385,29 @@ export default function InsightRoomForm({ sessionLabel }: { sessionLabel: string
 
         {step === 2 ? (
           <>
-            <div>
-              <div className="flex items-baseline justify-between gap-4">
-                <label htmlFor="ir-question" className="eyebrow">
-                  Your question
-                </label>
-                <span
-                  aria-live="polite"
-                  className={`font-mono text-[0.625rem] uppercase tracking-[0.12em] ${
-                    overLimit
-                      ? "text-[color:var(--color-burgundy)]"
-                      : "text-[color:var(--color-muted)]"
-                  }`}
-                >
-                  {questionWords}/{QUESTION_WORD_LIMIT} words
-                </span>
-              </div>
-              <textarea
-                id="ir-question"
-                rows={3}
-                value={values.question}
-                onChange={(e) => set("question")(e.target.value)}
-                aria-invalid={invalid("question") || overLimit || undefined}
-                className="field mt-2 resize-y"
-                placeholder="What do you want addressed in the room?"
-              />
-              {overLimit ? (
-                <p className="mt-2 text-sm text-[color:var(--color-burgundy)]">
-                  {questionWords - QUESTION_WORD_LIMIT} word
-                  {questionWords - QUESTION_WORD_LIMIT === 1 ? "" : "s"} over — tighten it
-                  and the question gets sharper.
-                </p>
-              ) : null}
-            </div>
+            <Choice
+              legend={`Physical event · ${PHYSICAL_EVENT.city}`}
+              description={`Will you be available to attend the physical event happening on ${PHYSICAL_EVENT.date} in ${PHYSICAL_EVENT.city}?`}
+              name="attending"
+              options={["Yes", "No"]}
+              value={values.attending}
+              onChange={set("attending")}
+              invalid={invalid("attending")}
+            />
 
             <div>
-              <label htmlFor="ir-rationale" className="eyebrow">
-                Rationale behind your question
+              <label htmlFor="ir-expectation" className="eyebrow">
+                Your expectation from the event
               </label>
               <textarea
-                id="ir-rationale"
+                id="ir-expectation"
                 rows={4}
-                value={values.rationale}
-                onChange={(e) => set("rationale")(e.target.value)}
-                aria-invalid={invalid("rationale") || undefined}
+                maxLength={1000}
+                value={values.expectation}
+                onChange={(e) => set("expectation")(e.target.value)}
+                aria-invalid={invalid("expectation") || undefined}
                 className="field mt-2 resize-y"
-                placeholder="What is going on behind it? Context helps Mabel answer the real problem."
+                placeholder="What do you hope to take away from the event?"
               />
             </div>
           </>
