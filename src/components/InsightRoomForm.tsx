@@ -13,7 +13,7 @@ const PHYSICAL_EVENT = { date: "18 December", city: "Lagos" } as const;
 
 const GENDERS = ["Male", "Female"] as const;
 
-const AGE_BRACKETS = ["18–25", "26–30", "31–40"] as const;
+const AGE_BRACKETS = ["18–25", "26–30", "31–40", "41 and above"] as const;
 
 const EMPLOYMENT = [
   "Government employed",
