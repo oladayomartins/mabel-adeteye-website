@@ -460,7 +460,7 @@ export const insightRoom = {
   ],
   howItWorks: [
     "Register for the session — attendance is free.",
-    "Submit the questions and issues you want addressed when you register.",
+    "Tell us what you expect from the session when you register.",
     "Watch live at /livestream — it opens an hour before the 7:00 p.m. WAT start.",
     "Sessions are built around what participants actually brought.",
   ],
