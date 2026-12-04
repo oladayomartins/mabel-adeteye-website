@@ -3,6 +3,7 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import InsightRoomForm from "@/components/InsightRoomForm";
 import JsonLd from "@/components/JsonLd";
+import LivestreamLink from "@/components/LivestreamLink";
 import StickyRegisterBar from "@/components/StickyRegisterBar";
 import Reveal from "@/components/Reveal";
 import { ID, breadcrumbNode, graph, insightRoomNode, webPageNode } from "@/lib/schema";
@@ -25,7 +26,7 @@ import {
 export const metadata = pageMetadata({
   title: "MAA Insight Room",
   description:
-    "Mabel Adeteye's free monthly session on business strategy, brand and executive communications, leadership and reputation. First Friday of every month, 7:00 p.m. WAT. Register and submit your question.",
+    "Mabel Adeteye's free monthly session on business strategy, brand and executive communications, leadership and reputation. First Friday of every month, 7:00 p.m. WAT. Register to attend.",
   path: "/insight-room",
 });
 
@@ -72,7 +73,7 @@ export default function InsightRoomPage() {
             isAccessibleForFree: true,
             location: {
               "@type": "VirtualLocation",
-              url: `${SITE_URL}/insight-room`,
+              url: `${SITE_URL}/livestream`,
             },
             organizer: { "@id": ID.person },
             performer: { "@id": ID.person },
@@ -93,6 +94,7 @@ export default function InsightRoomPage() {
       {/* ---------------- Next session ---------------- */}
       <header className="shell pt-8 md:pt-12">
         <div className="rise">
+          <LivestreamLink variant="banner" />
           {/* The banner is the masthead and the heading: its alt text is the h1,
               so the brand lockup and the semantics are the same element. */}
           <h1 className="max-w-[560px]">
@@ -136,7 +138,7 @@ export default function InsightRoomPage() {
               {[
                 { k: "Runs", v: insightRoom.schedule },
                 { k: "Cost", v: insightRoom.cost },
-                { k: "Format", v: "Online — access details on registration" },
+                { k: "Format", v: "Online — watch live on this site" },
               ].map((row) => (
                 <div key={row.k}>
                   <dt className="font-mono text-[0.625rem] uppercase tracking-[0.12em] text-[color:var(--color-accent)]">
@@ -149,9 +151,12 @@ export default function InsightRoomPage() {
               ))}
             </dl>
 
-            <a href="#register" className="btn btn-invert mt-8">
-              Register for this session
-            </a>
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+              <a href="#register" className="btn btn-invert">
+                Register for this session
+              </a>
+              <LivestreamLink />
+            </div>
 
             {later.length ? (
               <div className="mt-10 border-t border-white/12 pt-8">
@@ -255,7 +260,7 @@ export default function InsightRoomPage() {
             <div id="register" className="md:sticky-media scroll-mt-24">
               <h2 className="h3">Register for {formatSessionShort(next)}</h2>
               <p className="mt-2 text-[0.9375rem] text-[color:var(--color-muted)]">
-                Free. Your question shapes the session.
+                Free. Tell us what you expect and the session is shaped around it.
               </p>
               <div className="mt-5">
                 <InsightRoomForm sessionLabel={nextLabel} />
