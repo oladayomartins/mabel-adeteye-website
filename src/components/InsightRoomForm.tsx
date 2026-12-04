@@ -29,6 +29,11 @@ const EMPLOYMENT = [
 
 const EXPERIENCE = ["1–3 years", "4–5 years", "6–10 years", "11 years and above"] as const;
 
+const YES_NO = ["Yes", "No"] as const;
+
+/** Online sessions held so far. Add the next month here once it has run. */
+const PAST_SESSIONS = ["August 2026", "September 2026", "November 2026"] as const;
+
 type Values = {
   name: string;
   email: string;
@@ -37,6 +42,8 @@ type Values = {
   location: string;
   employment: string;
   experience: string;
+  attended: string;
+  pastSessions: string[];
   question: string;
   rationale: string;
 };
@@ -49,6 +56,8 @@ const EMPTY: Values = {
   location: "",
   employment: "",
   experience: "",
+  attended: "",
+  pastSessions: [],
   question: "",
   rationale: "",
 };
@@ -56,6 +65,16 @@ const EMPTY: Values = {
 const STEPS = ["About you", "Your work", "Your question"] as const;
 
 type Status = "idle" | "sending" | "sent" | "error";
+
+function optionClass(selected: boolean, invalid?: boolean) {
+  return `flex min-h-[48px] cursor-pointer items-center justify-center rounded-[10px] border px-3 text-center text-[0.875rem] font-medium transition-colors ${
+    selected
+      ? "border-[color:var(--color-burgundy)] bg-[color:var(--color-tint)] text-[color:var(--color-burgundy)]"
+      : invalid
+        ? "border-[color:var(--color-burgundy)]/40"
+        : "border-[color:var(--color-rule)] hover:border-[color:var(--color-burgundy)]/50"
+  }`;
+}
 
 /** Card-style radio group — easier to tap than native radios, and legible. */
 function Choice({
@@ -84,22 +103,62 @@ function Choice({
         {options.map((option) => {
           const selected = value === option;
           return (
-            <label
-              key={option}
-              className={`flex min-h-[48px] cursor-pointer items-center justify-center rounded-[10px] border px-3 text-center text-[0.875rem] font-medium transition-colors ${
-                selected
-                  ? "border-[color:var(--color-burgundy)] bg-[color:var(--color-tint)] text-[color:var(--color-burgundy)]"
-                  : invalid
-                    ? "border-[color:var(--color-burgundy)]/40"
-                    : "border-[color:var(--color-rule)] hover:border-[color:var(--color-burgundy)]/50"
-              }`}
-            >
+            <label key={option} className={optionClass(selected, invalid)}>
               <input
                 type="radio"
                 name={name}
                 value={option}
                 checked={selected}
                 onChange={() => onChange(option)}
+                className="sr-only"
+              />
+              {option}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+/** The same cards as checkboxes, for questions that take several answers. */
+function MultiChoice({
+  legend,
+  hint,
+  name,
+  options,
+  value,
+  onChange,
+  invalid,
+}: {
+  legend: string;
+  hint?: string;
+  name: string;
+  options: readonly string[];
+  value: string[];
+  onChange: (v: string[]) => void;
+  invalid?: boolean;
+}) {
+  return (
+    <fieldset id={`ir-${name}`}>
+      <legend className="eyebrow">{legend}</legend>
+      {hint ? <p className="mt-1 text-sm text-[color:var(--color-muted)]">{hint}</p> : null}
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {options.map((option) => {
+          const selected = value.includes(option);
+          return (
+            <label key={option} className={optionClass(selected, invalid)}>
+              <input
+                type="checkbox"
+                name={name}
+                value={option}
+                checked={selected}
+                onChange={() =>
+                  // Keep the options' order, not the order they were ticked in.
+                  onChange(
+                    options.filter((o) => (o === option ? !selected : value.includes(o))),
+                  )
+                }
                 className="sr-only"
               />
               {option}
@@ -133,8 +192,11 @@ export default function InsightRoomForm({ sessionLabel }: { sessionLabel: string
     reveal(form.current, heading.current);
   }, [step]);
 
-  const set = (key: keyof Values) => (v: string) =>
+  const set = (key: Exclude<keyof Values, "pastSessions">) => (v: string) =>
     setValues((prev) => ({ ...prev, [key]: v }));
+
+  const pastSessionsAnswer =
+    values.attended === "Yes" ? values.pastSessions.join(", ") : "No";
 
   const questionWords = useMemo(
     () => values.question.trim().split(/\s+/).filter(Boolean).length,
@@ -152,9 +214,12 @@ export default function InsightRoomForm({ sessionLabel }: { sessionLabel: string
         !values.location && "location",
       ].filter(Boolean) as string[];
     if (step === 1)
-      return [!values.employment && "employment", !values.experience && "experience"].filter(
-        Boolean,
-      ) as string[];
+      return [
+        !values.employment && "employment",
+        !values.experience && "experience",
+        !values.attended && "attended",
+        values.attended === "Yes" && !values.pastSessions.length && "pastSessions",
+      ].filter(Boolean) as string[];
     return [
       !values.question && "question",
       overLimit && "question-length",
@@ -200,6 +265,7 @@ export default function InsightRoomForm({ sessionLabel }: { sessionLabel: string
       `Location: ${values.location}`,
       `Employment: ${values.employment}`,
       `Experience: ${values.experience}`,
+      `Attended an online session before: ${pastSessionsAnswer}`,
       "",
       `Question: ${values.question}`,
       "",
@@ -233,6 +299,7 @@ export default function InsightRoomForm({ sessionLabel }: { sessionLabel: string
           Location: values.location,
           Employment: values.employment,
           "Years of experience": values.experience,
+          "Attended an online session before": pastSessionsAnswer,
           Question: values.question,
           Rationale: values.rationale,
         }),
@@ -383,6 +450,32 @@ export default function InsightRoomForm({ sessionLabel }: { sessionLabel: string
               onChange={set("experience")}
               invalid={invalid("experience")}
             />
+            <Choice
+              legend="Have you attended an MAA Insight Room online session before?"
+              name="attended"
+              options={YES_NO}
+              value={values.attended}
+              onChange={(v) =>
+                // Answering No drops any months ticked under an earlier Yes.
+                setValues((prev) => ({
+                  ...prev,
+                  attended: v,
+                  pastSessions: v === "Yes" ? prev.pastSessions : [],
+                }))
+              }
+              invalid={invalid("attended")}
+            />
+            {values.attended === "Yes" ? (
+              <MultiChoice
+                legend="Which sessions?"
+                hint="Select all that apply."
+                name="pastSessions"
+                options={PAST_SESSIONS}
+                value={values.pastSessions}
+                onChange={(v) => setValues((prev) => ({ ...prev, pastSessions: v }))}
+                invalid={invalid("pastSessions")}
+              />
+            ) : null}
           </>
         ) : null}
 
