@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invitation preview — what your guest sees</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --burgundy: #6B1220;
+    --burgundy-hover: #8F2130;
+    --accent: #C9A227;
+    --tint: #F3E9EA;
+    --ink: #141414;
+    --paper: #F7F5F1;
+    --muted: rgba(20,20,20,0.62);
+    --rule: rgba(20,20,20,0.12);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #E9E5DF; color: var(--ink); font-family: Archivo, Arial, sans-serif; }
+  ::selection { background: var(--burgundy); color: #fff; }
+  .shell { max-width: 600px; margin: 0 auto; padding: 18px 14px 56px; }
+
+  .note { background: var(--ink); color: #fff; border-radius: 12px; padding: 14px 16px; font-size: 13px; line-height: 1.55; }
+  .note strong { color: #fff; }
+  .note span { color: rgba(255,255,255,.66); }
+
+  .step { font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 26px 0 10px; }
+
+  /* 1. the inbox row */
+  .inbox { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .row { display: flex; gap: 12px; padding: 14px 16px; text-decoration: none; color: inherit; align-items: flex-start; }
+  .avatar { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; background: var(--burgundy); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+  .rowtext { min-width: 0; flex: 1; }
+  .from { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 15px; }
+  .when { font-weight: 400; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .subject { font-size: 14px; font-weight: 600; margin-top: 2px; }
+  .snippet { font-size: 13px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--burgundy); flex: 0 0 8px; margin-top: 16px; }
+
+  /* 2. the email */
+  .mail { background: var(--paper); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .mailhead { padding: 14px 16px; border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+  .mailhead b { color: var(--ink); font-size: 14px; display: block; margin-bottom: 2px; }
+  .body { padding: 24px 18px 30px; text-align: center; }
+  .env-link { display: inline-block; text-decoration: none; }
+  .env-img { display: block; width: 280px; max-width: 100%; height: auto; border: 0; }
+  .dear { margin: 20px 0 0; font-size: 14px; color: var(--muted); }
+  .guest { margin: 4px 0 0; font-size: 26px; font-weight: 700; }
+  .cta { display: inline-block; margin-top: 18px; background: var(--burgundy); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; padding: 13px 28px; border-radius: 999px; }
+  .cta:hover { background: var(--burgundy-hover); }
+  .gold { width: 56px; height: 2px; background: var(--accent); margin: 18px auto 0; }
+  .logo { display: block; width: 100%; max-width: 280px; height: auto; margin: 24px auto 0; border: 0; border-radius: 8px; }
+  .detail { font-size: 16px; line-height: 1.6; margin: 18px 0 0; }
+  .foot { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .foot a { color: var(--burgundy); word-break: break-all; }
+
+  .tip { text-align: center; font-size: 13px; color: var(--muted); margin-top: 14px; line-height: 1.6; }
+  .tip a { color: var(--burgundy); }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="note">
+    <strong>Preview — this is what your guest receives.</strong><br>
+    <span>Tap the envelope to follow the journey exactly as they would. To try another name, add it to the web address: <code>?guest=Ada</code></span>
+  </div>
+
+  <div class="step">1 · In their inbox</div>
+  <div class="inbox">
+    <a class="row" href="#email">
+      <div class="avatar">M</div>
+      <div class="rowtext">
+        <div class="from"><span>Mabel Adeteye</span><span class="when">12:04</span></div>
+        <div class="subject" id="subject">A sealed envelope for you</div>
+        <div class="snippet">A sealed envelope is waiting for you. Tap to open your invitation.</div>
+      </div>
+      <div class="dot"></div>
+    </a>
+  </div>
+
+  <div class="step" id="email">2 · They open the email</div>
+  <div class="mail">
+    <div class="mailhead">
+      <b id="subject2">A sealed envelope for you</b>
+      Mabel Adeteye &middot; to you
+    </div>
+    <div class="body">
+      <a class="env-link" id="envLink" href="/invite">
+        <img class="env-img" src="/envelope-sealed.png" alt="A sealed burgundy envelope with a gold wax seal">
+      </a>
+      <p class="dear">Dear</p>
+      <p class="guest" id="guest">Tunde</p>
+      <p><a class="cta" id="ctaLink" href="/invite">Open your invitation</a></p>
+      <div class="gold"></div>
+      <img class="logo" src="/insight-room-logo.png" alt="Mabel Aladenusi Adeteye, Insight Room: The Gathering">
+      <p class="detail">You're invited to <strong>MAA Insight Room: The Gathering</strong>, themed <em>Finding Your Voice in the Attention Economy</em>, on Friday, 18 December 2026 at 2pm.</p>
+      <div class="foot">
+        <p style="margin:0;">With love, Mabel &middot; Kindly reply to let me know you'll be joining.</p>
+        <p style="margin:10px 0 0;">If the envelope does not open, copy this link into your browser:<br>
+          <a id="plainLink" href="/invite">mabeladeteye.com/invite</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">3 · They tap the envelope</div>
+  <p class="tip">It opens their invitation, where the envelope unseals and the letter rises out.<br>
+    <a id="goLink" href="/invite">Go there now &rarr;</a></p>
+
+</div>
+
+<script>
+(function () {
+  var guest = new URLSearchParams(window.location.search).get('guest') || 'Tunde';
+  guest = guest.slice(0, 40);
+  document.getElementById('guest').textContent = guest;
+  var subject = 'A sealed envelope for you, ' + guest;
+  document.getElementById('subject').textContent = subject;
+  document.getElementById('subject2').textContent = subject;
+
+  var href = '/invite?guest=' + encodeURIComponent(guest);
+  ['envLink', 'ctaLink', 'plainLink', 'goLink'].forEach(function (id) {
+    document.getElementById(id).href = href;
+  });
+  document.getElementById('plainLink').textContent =
+    'mabeladeteye.com/invite?guest=' + encodeURIComponent(guest);
+})();
+</script>
+</body>
+</html>
