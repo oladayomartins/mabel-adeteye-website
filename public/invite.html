@@ -28,11 +28,15 @@
   :focus-visible { outline: 2px solid var(--color-burgundy); outline-offset: 2px; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: Archivo, Arial, sans-serif; background: var(--color-paper); color: var(--color-ink); }
-  .wrap { max-width: 1000px; margin: 0 auto; padding: 32px 20px 60px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 40px 20px 60px; }
   h1 { font-size: 22px; font-weight: normal; letter-spacing: .04em; margin: 0 0 4px; }
   .sub { color: var(--muted); font-family: Arial, sans-serif; font-size: 14px; margin-bottom: 24px; }
-  .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
-  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+  /* Guests see the invitation alone. The host's link builder is at ?edit=1. */
+  .edit-only { display: none; }
+  body.edit .edit-only { display: block; }
+  .layout { max-width: 640px; margin: 0 auto; }
+  body.edit .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; max-width: none; }
+  @media (max-width: 800px) { body.edit .layout { grid-template-columns: 1fr; } }
 
   /* Customise panel */
   .panel { background: #fff; border-radius: var(--radius); padding: 22px; box-shadow: 0 2px 12px rgba(0,0,0,.06); font-family: Archivo, Arial, sans-serif; }
@@ -126,12 +130,12 @@
 </div>
 
 <div class="wrap">
-  <h1>You're invited</h1>
-  <div class="sub">Personalise your invitation, then save or print it.</div>
+  <h1 class="edit-only">Invitation link builder</h1>
+  <div class="sub edit-only">Type a guest's name, then copy their link. Guests never see this panel.</div>
 
   <div class="layout">
-    <section class="panel" aria-label="Customise invitation">
-      <h2>Customise</h2>
+    <section class="panel edit-only" aria-label="Invitation link builder">
+      <h2>Build a guest link</h2>
 
       <div class="row">
         <div>
@@ -234,6 +238,8 @@
     state[k] = v !== null ? v : defaults[k];
   });
   if (params.get('showTime') === '0') state.showTime = '0';
+  // The host opens /invite?edit=1 to build guest links; guests get the card alone.
+  if (params.get('edit') === '1') document.body.classList.add('edit');
 
   function setInputs() {
     $('guest').value = state.guest === defaults.guest ? '' : state.guest;
@@ -339,7 +345,7 @@
     });
     if (state.showTime === '0') p.set('showTime', '0');
     var base = window.location.href.split('?')[0];
-    var q = p.toString();
+    var q = p.toString();  // never includes edit=1
     return q ? base + '?' + q : base;
   }
 
