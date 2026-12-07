@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
       { source: "/contact", destination: "/bookings", permanent: true },
     ];
   },
+  async rewrites() {
+    // Pretty URL for the Insight Room invitation (a static page in /public).
+    return [{ source: "/invite", destination: "/invite.html" }];
+  },
   async headers() {
     return [
       {
