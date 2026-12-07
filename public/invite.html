@@ -100,7 +100,7 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
     box-shadow: 0 3px 14px rgba(20,20,20,.16);
     transform: translateY(0); transform-origin: center bottom;
-    transition: transform 1.05s cubic-bezier(.34,.86,.32,1) .5s, opacity .45s ease 1.45s; }
+    transition: transform 1.25s cubic-bezier(.34,.86,.32,1) .55s, opacity .5s ease 1.75s; }
   .env-card .k { font-size: 10px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--color-burgundy); }
   .env-card .n { font-size: 19px; font-weight: 700; color: var(--color-ink); margin-top: 6px; padding: 0 12px; word-break: break-word; }
 
@@ -115,7 +115,7 @@
     border-radius: var(--radius) var(--radius) 0 0;
     clip-path: polygon(0 0, 100% 0, 50% 100%);
     transform-origin: top center; transform: rotateX(0deg);
-    transition: transform .9s cubic-bezier(.45,.05,.25,1), z-index 0s .45s; }
+    transition: transform 1s cubic-bezier(.45,.05,.25,1), z-index 0s .5s; }
 
   .env-seal { left: 50%; top: 52%; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%;
     background: var(--color-accent); box-shadow: 0 2px 7px rgba(0,0,0,.25); z-index: 5;
@@ -123,12 +123,19 @@
 
   .open-hint { font-size: 14px; color: var(--muted); transition: opacity .3s ease; }
 
+  /* a slow breath on the sealed envelope, so it reads as something to touch */
+  @keyframes envBreathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes sealGlow { 0%, 100% { box-shadow: 0 2px 7px rgba(0,0,0,.25); } 50% { box-shadow: 0 2px 7px rgba(0,0,0,.25), 0 0 0 7px rgba(201,162,39,.18); } }
+  .intro:not(.opening) .env { animation: envBreathe 3.4s ease-in-out infinite; }
+  .intro:not(.opening) .env-seal { animation: sealGlow 2.6s ease-in-out infinite; }
+  .env:hover .env-seal { transform: scale(1.06); }
+
   .intro.opening .env-flap { transform: rotateX(-172deg); z-index: 0; }
   .intro.opening .env-card { transform: translateY(-152px); }
   .intro.opening .env-seal { transform: scale(.2) rotate(-35deg); opacity: 0; }
   .intro.opening .env-back,
-  .intro.opening .env-front { transition: transform .6s ease .9s, opacity .5s ease 1.1s; transform: translateY(14px); opacity: 0; }
-  .intro.opening .env-flap { transition: transform .9s cubic-bezier(.45,.05,.25,1), z-index 0s .45s, opacity .5s ease 1.1s; opacity: 0; }
+  .intro.opening .env-front { transition: transform .65s ease 1.05s, opacity .55s ease 1.3s; transform: translateY(14px); opacity: 0; }
+  .intro.opening .env-flap { transition: transform 1s cubic-bezier(.45,.05,.25,1), z-index 0s .5s, opacity .55s ease 1.3s; opacity: 0; }
   .intro.opening .env { cursor: default; }
   .intro.opening .open-hint { opacity: 0; }
   .intro.leaving .env-card { opacity: 0; }
@@ -138,9 +145,8 @@
   body.revealed .card { opacity: 1; transform: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    .intro, .env-flap, .env-card, .env-seal, .env-back, .env-front, .intro-logo, .card { transition: none !important; }
-    .intro { display: none; }
-    .card { opacity: 1; transform: none; }
+    /* the envelope still greets them; it just opens without the motion */
+    .intro, .intro *, .card { transition: none !important; animation: none !important; }
   }
 </style>
 </head>
@@ -411,25 +417,30 @@
 
   // ---- Envelope intro ----
   var intro = $('intro');
-  var introTimer;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   function openEnvelope() {
     if (intro.classList.contains('opening')) return;
-    clearTimeout(introTimer);
-    // 0.00s  seal breaks, flap flips back on its hinge
-    // 0.50s  the letter slides up out of the pocket
-    // 0.90s  the envelope settles away
-    // 1.45s  the letter hands over to the full invitation
     intro.classList.add('opening');
+    if (still) {   // no motion wanted: straight to the invitation
+      intro.classList.add('leaving', 'done');
+      document.body.classList.add('revealed');
+      return;
+    }
+    // 0.00s  seal breaks, flap flips back on its hinge
+    // 0.55s  the letter slides up out of the pocket
+    // 1.05s  the envelope settles away
+    // 1.75s  the letter hands over to the full invitation
     setTimeout(function () {
       intro.classList.add('leaving');
       document.body.classList.add('revealed');
-    }, 1450);
-    setTimeout(function () { intro.classList.add('done'); }, 2050);
+    }, 1750);
+    setTimeout(function () { intro.classList.add('done'); }, 2400);
   }
 
+  // The envelope waits to be opened. Nothing happens until the guest taps it,
+  // so the moment is theirs and they cannot miss it.
   $('openBtn').addEventListener('click', openEnvelope);
-  // Opens on its own shortly after landing, for a guest arriving from the email.
-  introTimer = setTimeout(openEnvelope, 2000);
   // Skip the intro entirely when printing or when the page is printed from the preview.
   window.addEventListener('beforeprint', function () { intro.classList.add('done'); document.body.classList.add('revealed'); });
 })();
