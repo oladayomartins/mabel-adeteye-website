@@ -331,13 +331,16 @@
   }
 
   function personalLink() {
+    // Only carry what differs from the page's own defaults, so a guest's link
+    // is usually just ?guest=Their+Name.
     var p = new URLSearchParams();
     ['guest', 'host', 'event', 'venue', 'rsvp', 'message', 'date', 'time', 'color'].forEach(function (k) {
-      if (state[k]) p.set(k, state[k]);
+      if (state[k] && state[k] !== defaults[k]) p.set(k, state[k]);
     });
     if (state.showTime === '0') p.set('showTime', '0');
     var base = window.location.href.split('?')[0];
-    return base + '?' + p.toString();
+    var q = p.toString();
+    return q ? base + '?' + q : base;
   }
 
   function updateLink() {
