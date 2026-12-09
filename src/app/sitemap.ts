@@ -37,5 +37,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ? { images: [assets.hero] }
         : {}),
     })),
+    {
+      url: `${SITE_URL}/journal`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.6,
+      images: [`${SITE_URL}/journal/p01.jpg`],
+    },
   ];
 }
