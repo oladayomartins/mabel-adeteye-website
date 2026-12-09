@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
   path: "/journal",
 });
 
-const PAGE_COUNT = 61;
+const PAGE_COUNT = 64;
 const pages = Array.from(
   { length: PAGE_COUNT },
   (_, i) => `/journal/p${String(i + 1).padStart(2, "0")}.jpg`,
@@ -26,6 +26,8 @@ const sections: JournalSection[] = [
   { label: "The toolkit", page: 55 },
   { label: "A final question", page: 60 },
   { label: "Notes from the room", page: 61 },
+  { label: "About MAA", page: 62 },
+  { label: "Back cover", page: 64 },
 ];
 
 const crumbs = [
@@ -44,7 +46,7 @@ export default function JournalPage() {
         <h1 className="h1 mt-3">Take This With You</h1>
         <p className="lede mt-3 max-w-[58ch]">
           Notes on finding your words, earning trust and making your experience count. First
-          edition, 2026 · 61 pages, A5.
+          edition, 2026 · 64 pages, A5.
         </p>
       </section>
 
