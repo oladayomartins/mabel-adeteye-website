@@ -313,6 +313,42 @@
     background: var(--color-burgundy-hover);
   }
 
+  /* Flipbook controls on the dark journal stage (/journal). */
+  .journal-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: 1.125rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition: border-color 0.2s var(--ease-out-soft);
+  }
+
+  .journal-btn:hover:not(:disabled) {
+    border-color: var(--color-accent);
+  }
+
+  .journal-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .journal-btn:focus-visible {
+    outline-color: var(--color-accent);
+  }
+
+  .journal-btn-primary {
+    background: var(--color-burgundy);
+    border-color: var(--color-burgundy);
+  }
+
+  .journal-btn option {
+    color: var(--color-ink);
+  }
+
   .btn-secondary {
     border: 1px solid var(--color-rule);
     color: var(--color-ink);
