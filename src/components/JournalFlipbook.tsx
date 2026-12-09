@@ -65,7 +65,22 @@ export default function JournalFlipbook({
           flippingTime: 700,
           autoSize: true,
         });
-        flip.loadFromImages(pages);
+        // HTML pages rather than loadFromImages: the canvas renderer paints its
+        // whole area white, which leaves a blank sheet beside each cover.
+        const items = pages.map((src, i) => {
+          const page = document.createElement("div");
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = `Page ${i + 1}`;
+          img.draggable = false;
+          img.decoding = "async";
+          img.loading = i < 4 ? "eager" : "lazy";
+          img.style.cssText = "display:block;width:100%;height:100%;object-fit:cover;user-select:none";
+          page.style.background = "#f6f4f0";
+          page.appendChild(img);
+          return page;
+        });
+        flip.loadFromHTML(items);
         flip.on("flip", (e) => setIndex(e.data));
         flip.on("changeOrientation", () => setSpread(flip.getOrientation() === "landscape"));
         setSpread(flip.getOrientation() === "landscape");
