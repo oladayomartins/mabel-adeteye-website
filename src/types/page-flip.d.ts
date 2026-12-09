@@ -10,6 +10,7 @@ declare module "page-flip/dist/js/page-flip.module.js" {
   export class PageFlip {
     constructor(element: HTMLElement, settings: Record<string, unknown>);
     loadFromImages(images: string[]): void;
+    loadFromHTML(items: HTMLElement[]): void;
     flip(page: number): void;
     flipNext(): void;
     flipPrev(): void;
