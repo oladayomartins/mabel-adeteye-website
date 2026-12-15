@@ -72,6 +72,8 @@
   .logo { width: 100%; max-width: 420px; aspect-ratio: 570 / 240; margin: 0 auto 22px; border-radius: 10px; background: var(--logo) center/contain no-repeat; }
   .theme { font-size: 17px; font-weight: 600; margin: 0 0 6px; color: var(--color-burgundy); }
   .divider { width: 56px; height: 2px; background: var(--color-accent); margin: 20px auto 0; }
+  .venue-link { color: inherit; text-decoration: none; border-bottom: 1px solid var(--color-rule); }
+  .venue-link:hover { border-bottom-color: var(--color-burgundy); color: var(--color-burgundy); }
   .cal { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
   .cal-btn { display: inline-block; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none; background: var(--color-burgundy); color: #fff; }
   .cal-btn:hover { background: var(--color-burgundy-hover); }
@@ -198,7 +200,7 @@
       </div>
 
       <label for="venue">Venue / address</label>
-      <input id="venue" type="text" placeholder="e.g. 59 Oduduwa Way, GRA">
+      <input id="venue" type="text" placeholder="e.g. 59 Oduduwa Way, Ikeja GRA, Lagos">
 
       <label for="message">Personal message</label>
       <textarea id="message" placeholder="Write a few words for your guest..."></textarea>
@@ -232,12 +234,13 @@
       <div class="details">
         <div id="vDate"></div>
         <div id="vTime" class="hidden"></div>
-        <div id="vVenue"></div>
+        <a id="vVenue" class="venue-link" href="#" target="_blank" rel="noopener"></a>
       </div>
       <div class="hosts" id="vHosts"></div>
       <div class="rsvp" id="vRsvp"></div>
       <div class="cal" id="vCal">
-        <a class="cal-btn" id="calGoogle" href="#" target="_blank" rel="noopener">Add to Google Calendar</a>
+        <a class="cal-btn" id="mapLink" href="#" target="_blank" rel="noopener">Get directions</a>
+        <a class="cal-btn outline" id="calGoogle" href="#" target="_blank" rel="noopener">Add to Google Calendar</a>
         <a class="cal-btn outline" id="calIcs" href="#" download="maa-insight-room.ics">Apple / Outlook (.ics)</a>
       </div>
     </section>
@@ -249,7 +252,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var defaults = {
     guest: 'Your Guest', host: 'Mabel', event: 'MAA Insight Room: The Gathering', message: '',
-    venue: '59 Oduduwa Way, GRA',
+    venue: '59 Oduduwa Way, Ikeja GRA, Lagos',
     rsvp: "Kindly reply to let me know you'll be joining.",
     date: '2026-12-18', time: '14:00', color: '#6B1220', showTime: '1'
   };
@@ -346,7 +349,12 @@
     var showT = state.showTime !== '0' && state.time;
     $('vTime').textContent = showT ? formatTime(state.time) : '';
     $('vTime').classList.toggle('hidden', !showT);
-    $('vVenue').textContent = state.venue || defaults.venue;
+    var venue = state.venue || defaults.venue;
+    // Opens whichever maps app the guest uses, with directions from where they are.
+    var directions = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(venue);
+    $('vVenue').textContent = venue;
+    $('vVenue').href = directions;
+    $('mapLink').href = directions;
     $('vHosts').textContent = 'With love, ' + (state.host || 'Mabel');
     $('vRsvp').textContent = state.rsvp;
     $('card').style.borderTop = '6px solid ' + state.color;
