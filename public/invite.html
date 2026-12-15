@@ -198,7 +198,7 @@
       </div>
 
       <label for="venue">Venue / address</label>
-      <input id="venue" type="text" placeholder="e.g. 14 Elm Road, London">
+      <input id="venue" type="text" placeholder="e.g. 59 Oduduwa Way, GRA">
 
       <label for="message">Personal message</label>
       <textarea id="message" placeholder="Write a few words for your guest..."></textarea>
@@ -247,9 +247,9 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var fields = { guest: 'vGuest', host: 'vHosts', event: 'vEvent', venue: 'vVenue', rsvp: 'vRsvp' };
   var defaults = {
-    guest: 'Your Guest', host: 'Mabel', event: 'MAA Insight Room: The Gathering', venue: '', message: '',
+    guest: 'Your Guest', host: 'Mabel', event: 'MAA Insight Room: The Gathering', message: '',
+    venue: '59 Oduduwa Way, GRA',
     rsvp: "Kindly reply to let me know you'll be joining.",
     date: '2026-12-18', time: '14:00', color: '#6B1220', showTime: '1'
   };
@@ -324,7 +324,7 @@
     cal.style.display = start ? '' : 'none';
     if (!start) return;
     var title = (state.event || defaults.event) + ' \u2014 ' + THEME;
-    var where = state.venue || 'Venue to be confirmed';
+    var where = state.venue || defaults.venue;
     var about = 'Hosted by ' + (state.host || 'Mabel') + '.';
     $('calGoogle').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
       '&text=' + encodeURIComponent(title) +
@@ -346,7 +346,7 @@
     var showT = state.showTime !== '0' && state.time;
     $('vTime').textContent = showT ? formatTime(state.time) : '';
     $('vTime').classList.toggle('hidden', !showT);
-    $('vVenue').textContent = state.venue || 'Venue to be confirmed';
+    $('vVenue').textContent = state.venue || defaults.venue;
     $('vHosts').textContent = 'With love, ' + (state.host || 'Mabel');
     $('vRsvp').textContent = state.rsvp;
     $('card').style.borderTop = '6px solid ' + state.color;
