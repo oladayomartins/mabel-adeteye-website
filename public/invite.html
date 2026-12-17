@@ -24,6 +24,8 @@
     --muted: var(--color-muted);
     --radius: 14px;
   }
+  /* .intro sets display:flex, which beats the hidden attribute on its own */
+  [hidden] { display: none !important; }
   ::selection { background: var(--color-burgundy); color: #fff; }
   :focus-visible { outline: 2px solid var(--color-burgundy); outline-offset: 2px; }
   * { box-sizing: border-box; }
@@ -72,6 +74,12 @@
   .logo { width: 100%; max-width: 420px; aspect-ratio: 570 / 240; margin: 0 auto 22px; border-radius: 10px; background: var(--logo) center/contain no-repeat; }
   .theme { font-size: 17px; font-weight: 600; margin: 0 0 6px; color: var(--color-burgundy); }
   .divider { width: 56px; height: 2px; background: var(--color-accent); margin: 20px auto 0; }
+  .closed { max-width: 560px; margin: 0 auto; padding: 64px 22px; text-align: center; }
+  .closed .logo { margin: 0 auto 28px; }
+  .closed .theme { margin-bottom: 4px; }
+  .closed .event { font-size: 24px; font-weight: 600; color: var(--color-burgundy); margin: 0 0 26px; }
+  .closed-note { font-size: 16px; line-height: 1.7; color: var(--color-ink); margin: 0 0 12px; }
+  .closed-sign { margin-top: 26px; color: var(--muted); }
   .venue-link { color: inherit; text-decoration: none; border-bottom: 1px solid var(--color-rule); }
   .venue-link:hover { border-bottom-color: var(--color-burgundy); color: var(--color-burgundy); }
   .cal { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
@@ -166,7 +174,17 @@
   <span class="open-hint" id="openHint">Tap the envelope to open</span>
 </div>
 
-<div class="wrap">
+<!-- Shown once the invitation has closed. -->
+<div class="closed" id="closed" hidden>
+  <div class="logo" role="img" aria-label="Mabel Aladenusi Adeteye, Insight Room: The Gathering"></div>
+  <div class="theme">Finding Your Voice in the Attention Economy</div>
+  <h2 class="event">MAA Insight Room: The Gathering</h2>
+  <p class="closed-note">This gathering took place on Friday, 18 December 2026.</p>
+  <p class="closed-note">Thank you to everyone who came and shared the afternoon with me.</p>
+  <p class="closed-sign">With love, Mabel</p>
+</div>
+
+<div class="wrap" id="wrap">
   <h1 class="edit-only">Invitation link builder</h1>
   <div class="sub edit-only">Type a guest's name, then copy their link. Guests never see this panel.</div>
 
@@ -257,6 +275,17 @@
     date: '2026-12-18', time: '14:00', color: '#6B1220', showTime: '1'
   };
   var THEME = 'Finding Your Voice in the Attention Economy';
+
+  // The invitation closes after the gathering. Written as an absolute moment,
+  // so it does not depend on where the guest is. 18:00 UTC is 7pm in Lagos.
+  var CLOSES_AT = Date.parse('2026-12-18T18:00:00Z');
+  if (Date.now() >= CLOSES_AT) {
+    document.getElementById('wrap').hidden = true;
+    document.getElementById('intro').hidden = true;
+    document.getElementById('closed').hidden = false;
+    document.title = 'MAA Insight Room: The Gathering';
+    return;   // nothing below runs: no envelope, no card, no calendar links
+  }
 
   // Default invitation text, personalised with the guest's name. Used when the host leaves the message box empty.
   function defaultMessage(guest) {
